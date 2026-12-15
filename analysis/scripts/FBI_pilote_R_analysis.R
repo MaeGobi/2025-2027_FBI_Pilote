@@ -1,0 +1,238 @@
+library(rstatix)
+library(effectsize)
+library(boot)
+library(tidyr)
+library(dplyr)
+library(rcompanion)
+library(epitools)
+library(flextable)
+library(officer)
+library(purrr)
+library(broom)
+library(readr)
+library(multcomp)
+library(ggpubr)
+library(Rmisc)
+
+# Call dataset
+FBI_pilote <- read.csv2("C:\\Users\\gobinet.m\\Nextcloud\\Shared\\FBI_delay\\data_pilot_delay.csv", header = TRUE, sep = ";", dec = ",", stringsAsFactors = TRUE,  na.strings = c("NA", ""))
+
+# Filter and reorganize dataset
+FBI_pilote <- FBI_pilote %>%
+  select(-X, -X1, -X.1) %>%
+  filter(
+    participants %in% c("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12"),
+    synchrony %in% c("0", "150", "300", "450", "600", "750", "1000")
+  ) %>%
+  droplevels()
+
+colonnes_num <- c("ball_pos_x", "selfloc", "ball_pos_x.10")
+
+FBI_pilote[colonnes_num] <- lapply(FBI_pilote[colonnes_num], function(x) {
+  x <- as.character(x)          # factor → character
+  x <- gsub(",", ".", x)        # virgule décimale → point
+  as.numeric(x)                 # character → numeric
+})
+
+
+FBI_pilote$synchrony <- factor(FBI_pilote$synchrony, levels=c("0", "150", "300", "450", "600", "750", "1000"))
+selfloc <- FBI_pilote$selfloc
+participants <- FBI_pilote$participants
+trial <- FBI_pilote$Essai
+synchrony <- as.factor(FBI_pilote$synchrony)
+
+
+
+# Descriptive stats
+multi_func <- function(x) {
+  c(
+    N = length(x),
+    Valid = sum(!is.na(x)),
+    Na = sum(is.na(x)),
+    mean = mean(x, na.rm = TRUE),
+    median = median(x, na.rm = TRUE),
+    sd = sd(x, na.rm = TRUE),
+    min = min(x, na.rm = TRUE),
+    max = max(x, na.rm = TRUE)
+  )
+}
+
+descriptives <- data.frame(
+  row.names = (c("N", "Valid", "Na", "mean", "median", "sd", "min", "max")),
+  do.call(cbind, tapply(selfloc, synchrony, multi_func))
+)
+
+
+# ANOVA selfloc <- synchrony
+
+# ANOVA Assumptions
+# Normal distirbution
+hist(selfloc, col="darkblue")
+qqnorm(selfloc)
+qqline(selfloc, col="red")
+shapiro.test(selfloc)
+# Homoscedasticity
+bartlett.test(selfloc~synchrony)
+
+# ANOVA
+ANOVAselflocsync <- oneway.test(selfloc ~ synchrony, data=FBI_pilote, var.equal = TRUE)
+ANOVAselflocsync
+
+# Kruskal -Wallis (non parametric distribution of data)
+kruskalSLsync <- kruskal.test(selfloc ~synchrony, data = FBI_pilote)
+kruskalSLsync
+
+kruskal_effsize(
+  FBI_pilote,
+  selfloc ~synchrony,
+  ci = TRUE,
+  conf.level = 0.95,
+  ci.type = "perc",
+  nboot = 1000
+  )
+
+dunnsSLsync <- dunn_test(selfloc ~synchrony, data = FBI_pilote, p.adjust.method="bonferroni")
+print(dunnsSLsync, n=30)
+
+dunnsSLsync <- dunn_test(selfloc ~synchrony, data = FBI_pilote, p.adjust.method="none")
+print(dunnsSLsync, n=30)
+
+dunnsSLsync <- dunn_test(selfloc ~synchrony, data = FBI_pilote, p.adjust.method="fdr")
+print(dunnsSLsync, n=30)
+
+
+    # Plot of selfloc <- sync 
+    ggline(subset(FBI_pilote,!is.na(selfloc)),
+           x = "synchrony",
+           y = "selfloc",
+           color="blue4",
+           size = 1,
+           point.size = 1.5,
+           add = c("mean_se") # add mean and standard error
+    ) +
+      labs(y = "Self Location", x = "Synchrony delay")
+    
+    # Plot for each individual
+   
+    ggplot(FBI_pilote, aes(x = synchrony, y = selfloc, group = participants, colour = participants)) +
+      stat_summary(fun = mean, geom = "point") +                     # moyenne par participant
+      stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.3) +  # SE
+      stat_summary(fun = mean, geom = "line") +                      # ligne reliant les points
+      facet_wrap(~ participants) +
+      labs(x = "Synchrony", y = "Self Location (mean ± SE)") +
+      theme_minimal()
+    
+    
+    
+     ggplot(
+      subset(FBI_pilote, !is.na(selfloc)),
+      aes(x = synchrony, y = selfloc)
+    ) +
+      geom_point(color="purple4") +
+      geom_line(color="purple3", group = "Essai")+
+      facet_wrap(~ participants) +  # ← crée un graphique par individu
+      labs(y = "Self Location", x = "Synchrony") +
+      theme_minimal()
+
+
+# 2way ANOVA synchrony x ball speed
+syncspeed <- aov(selfloc ~ synchrony * ball_velocity, data=FBI_pilote)
+summary(syncspeed)
+
+posthoc <- TukeyHSD(syncspeed, which = "synchrony:ball_velocity")
+posthoc
+
+    # Plot of selfloc <- sync x ball speed
+    ggline(subset(FBI_pilote,!is.na(ball_velocity)),
+           x = "synchrony",
+           y = "selfloc",
+           color = "ball_velocity",
+           size = 1,
+           point.size = 1.5,
+           add = c("mean_se") # add mean and standard error
+    ) +
+      labs(y = "Self Location",  x = "Synchrony delay")
+    
+    
+    # Other plot type
+    # compute mean and standard error of the mean by subgroup
+    summary_stat <- summarySE(
+      subset(FBI_pilote, !is.na(ball_velocity) & !is.na(selfloc)),
+      measurevar = "selfloc",
+      groupvars = c("synchrony", "ball_velocity")
+    )
+    
+    # plot mean and standard error of the mean
+    ggplot(
+      summary_stat, 
+      aes(x = synchrony, y = selfloc, colour = ball_velocity)
+    ) +
+      geom_errorbar(aes(ymin = selfloc - se, ymax = selfloc + se), # add error bars
+                    width = 0.1 # width of error bars
+      ) +
+      geom_point() +
+      labs(y = "Self Location")
+    
+    
+  # Plot for each individual
+    ggplot(subset(FBI_pilote, !is.na(selfloc)), aes(x = synchrony, y = selfloc, group = ball_velocity, colour = ball_velocity)) +
+      stat_summary(fun = mean, geom = "point") +                     # moyenne par participant
+      stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.3) +  # SE
+      stat_summary(fun = mean, geom = "line") +                      # ligne reliant les points
+      facet_wrap(~ participants) +
+      labs(x = "Synchrony", y = "Self Location (mean ± SE)") +
+      theme_minimal()
+    
+    
+    
+# z scores transformation per speed
+  FBI_pilote_z <- subset(FBI_pilote, !is.na(selfloc))
+    
+  # Normalization per individual
+  FBI_pilote_z$selfloc_z <- with(FBI_pilote_z, ave(selfloc, participants, ball_velocity, FUN = scale))
+ 
+  # Plot for each individual
+  ggplot(subset(FBI_pilote_z, !is.na(selfloc_z)), aes(x = synchrony, y = selfloc_z, group = ball_velocity, colour = ball_velocity)) +
+    stat_summary(fun = mean, geom = "point") +                     # moyenne par participant
+    stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.3) +  # SE
+    stat_summary(fun = mean, geom = "line") +                      # ligne reliant les points
+    facet_wrap(~ participants) +
+    labs(x = "Synchrony", y = "Self Location (mean ± SE)") +
+    theme_minimal()
+  
+# ANOVA
+ANOVAselflocsync <- oneway.test(selfloc_z ~ synchrony, data=FBI_pilote_z, var.equal = TRUE)
+ANOVAselflocsync
+
+# Kruskal -Wallis (non parametric distribution of data)
+kruskalSLsync <- kruskal.test(selfloc_z ~synchrony, data = FBI_pilote_z)
+kruskalSLsync
+
+kruskal_effsize(
+  FBI_pilote_z,
+  selfloc_z ~synchrony,
+  ci = TRUE,
+  conf.level = 0.95,
+  ci.type = "perc",
+  nboot = 1000
+)
+
+dunnsSLsync <- dunn_test(selfloc_z ~synchrony, data = FBI_pilote_z, p.adjust.method="bonferroni")
+print(dunnsSLsync, n=30)
+
+dunnsSLsync <- dunn_test(selfloc_z ~synchrony, data = FBI_pilote_z, p.adjust.method="none")
+print(dunnsSLsync, n=30)
+
+dunnsSLsync <- dunn_test(selfloc_z ~synchrony, data = FBI_pilote_z, p.adjust.method="fdr")
+print(dunnsSLsync, n=30)
+
+  # Plot of selfloc <- sync 
+  ggline(FBI_pilote_z,
+         x = "synchrony",
+         y = "selfloc_z",
+         color="cyan3",
+         size = 1,
+         point.size = 1.5,
+         add = c("mean_se") # add mean and standard error
+  ) +
+    labs(y = "Self Location",  x = "Synchrony delay")

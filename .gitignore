@@ -1,0 +1,16 @@
+# Tes dossiers spécifiques
+data/
+passations/
+*.zip
+
+
+# Fichiers R et RStudio standards
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+/data/
+/passations/
+
+    
