@@ -24,7 +24,7 @@ library(scales)
 # Data loading and preparation #
 #############################################################################################################
 here::here()
-dataset <- read.csv2(file=here::here("FBI_Pilote", "databases", "26_11_data_pilot_delay.csv"), header = TRUE, sep = ";", dec = ",", stringsAsFactors = TRUE,  na.strings = c("NA", ""))
+dataset <- read.csv2(file=here::here("data", "databases", "26_11_data_pilot_delay.csv"), header = TRUE, sep = ";", dec = ",", stringsAsFactors = TRUE,  na.strings = c("NA", ""))
 
 # Filter and reorganize dataset
 FBI_pilote <- dataset %>%
@@ -45,7 +45,7 @@ FBI_pilote[colonnes_num] <- lapply(FBI_pilote[colonnes_num], function(x) {
 })
 
 
-questionnaires <- read.csv2(file = here::here("FBI_Pilote", "databases", "26_12_pilot_questionnaires.csv"))
+questionnaires <- read.csv2(file = here::here("data", "databases", "26_12_pilot_questionnaires.csv"))
 
 FBI_pilote_full <- merge(FBI_pilote, questionnaires, by = "participants")
 # ou : dplyr::left_join(FBI_pilote, questionnaires, by = "sub")

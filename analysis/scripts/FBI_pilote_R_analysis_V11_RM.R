@@ -23,7 +23,7 @@ library(scales)
 # Data loading and preparation #
 #############################################################################################################
 here::here()
-dataset <- read.csv2(file=here::here("FBI_Pilote", "databases", "26_11_data_pilot_delay.csv"), header = TRUE, sep = ";", dec = ",", stringsAsFactors = TRUE,  na.strings = c("NA", ""))
+dataset <- read.csv2(file=here::here("data", "databases", "26_11_data_pilot_delay.csv"), header = TRUE, sep = ";", dec = ",", stringsAsFactors = TRUE,  na.strings = c("NA", ""))
 
 # Filter and reorganize dataset
 FBI_pilote <- dataset %>%
@@ -175,7 +175,7 @@ ft <- flextable(wilcoxSLsync_final)
 ft <- autofit(ft)
 doc <- read_docx()
 doc <- body_add_flextable(doc, ft)
-print(doc, target = here::here("FBI_Pilote", "tables", "wilcoxSLsync.docx"))
+print(doc, target = here::here("analysis", "tables", "wilcoxSLsync.docx"))
 
 #############################################################################################################
 #Plots#
@@ -203,7 +203,7 @@ global_selfloc
 #Save
 ggsave(
   filename = "self_location_async_P1-17.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = global_selfloc,           # le plot à sauvegarder
   width = 10,                  # largeur en pouces
   height = 8,                  # hauteur en pouces
@@ -229,7 +229,7 @@ indiv_plot_global
 # Save
 ggsave(
   filename = "indiv1_selfloc_P1-17.png",
-  path = here::here("FBI_Pilote", "figures"),  
+  path = here::here("analysis", "figures"),  
   plot = indiv_plot_global,           # le plot à sauvegarder
   width = 8,                  # largeur en pouces
   height = 8,                  # hauteur en pouces
@@ -290,7 +290,7 @@ final_plot
 # Save
 ggsave(
   filename = "indiv2_selfloc_p1-17.png",
-  path = here::here("FBI_Pilote", "figures"),  
+  path = here::here("analysis", "figures"),  
   plot = final_plot,           
   width = 8,                  
   height = 8,                 
@@ -312,7 +312,7 @@ trial_plot
 
 ggsave(
   filename = "trial_selfloc_p1-17.png",
-  path = here::here("FBI_Pilote", "figures"),  
+  path = here::here("analysis", "figures"),  
   plot = trial_plot,           
   width = 8,                  
   height = 8,                  
@@ -369,7 +369,7 @@ syncball_plot
 
 ggsave(
   filename = "trial_speed_selfloc_p1-17.png",
-  path = here::here("FBI_Pilote", "figures"),  
+  path = here::here("analysis", "figures"),  
   plot = trial_plot,           
   width = 8,                  
   height = 8,                  
@@ -393,7 +393,7 @@ indiv_plot_sync_speed_1
 # Save 
 ggsave(
   filename = "sync_speed_indiv_P1-17.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = indiv_plot_sync_speed,           
   width = 10,                  
   height = 8,                  
@@ -421,7 +421,7 @@ trial_sync_speed
 # Sauvegarder le plot
 ggsave(
   filename = "trial_sync_speed_indiv_P1-17.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = trial_sync_speed,           
   width = 10,                  
   height = 8,                  
@@ -534,7 +534,7 @@ ft <- flextable(wilcoxSLsyncZ_final)
 ft <- autofit(ft)
 doc <- read_docx()
 doc <- body_add_flextable(doc, ft)
-print(doc, target = here::here("FBI_Pilote", "tables", "wilcoxSLsyncZ.docx"))
+print(doc, target = here::here("analysis", "tables", "wilcoxSLsyncZ.docx"))
 
 
 #############################################################################################################    
@@ -559,7 +559,7 @@ z_selfloc <- ggline(FBI_pilote_z,
 z_selfloc
 
 ggsave(
-  path = here::here("FBI_pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "z_selfloc_p1-17.png",
   plot = z_selfloc,
   width = 10,
@@ -600,7 +600,7 @@ z_selfloc_speed <- ggline(subset(FBI_pilote_z,!is.na(ball_velocity)),
 z_selfloc_speed
 
 ggsave(
-  path = here::here("FBI_pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "z_selfloc_speed_p1-17.png",
   plot = z_selfloc_speed,
   width = 10,
@@ -622,7 +622,7 @@ indiv_z_sync_speed <-
 indiv_z_sync_speed
 
 ggsave(
-  path = here::here("FBI_pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "indiv_z_sync_speed_p1-17.png",
   plot = indiv_z_sync_speed,
   width = 10,
@@ -964,7 +964,7 @@ global_Q1
 
 #Save
 ggsave(
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "global_Q1_P1-15.png",
   plot = global_Q1,           # le plot à sauvegarder
   width = 10,                  # largeur en pouces
@@ -994,7 +994,7 @@ global_Q2
 
 #Save
 ggsave(
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "global_Q2_P1-15.png",
   plot = global_Q2,           # le plot à sauvegarder
   width = 10,                  # largeur en pouces
@@ -1025,7 +1025,7 @@ global_Q3
 
 #Save
 ggsave(
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "global_Q3_P1-15.png",
   plot = global_Q3,           # le plot à sauvegarder
   width = 10,                  # largeur en pouces
@@ -1055,7 +1055,7 @@ global_Q4
 
 #Save
 ggsave(
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "global_Q4_P1-15.png",
   plot = global_Q4,           # le plot à sauvegarder
   width = 10,                  # largeur en pouces
@@ -1082,7 +1082,7 @@ Q1_indiv_plot
 # Save
 ggsave(
   filename = "indiv_Q1.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = Q1_indiv_plot,           # le plot à sauvegarder
   width = 12,                  # largeur en pouces
   height = 8,                  # hauteur en pouces
@@ -1107,7 +1107,7 @@ Q2_indiv_plot
 # Save
 ggsave(
   filename = "indiv_Q2.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = Q2_indiv_plot,           # le plot à sauvegarder
   width = 12,                  # largeur en pouces
   height = 8,                  # hauteur en pouces
@@ -1130,7 +1130,7 @@ Q3_indiv_plot
 # Save
 ggsave(
   filename = "indiv_Q3.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = Q3_indiv_plot,           # le plot à sauvegarder
   width = 12,                  # largeur en pouces
   height = 8,                  # hauteur en pouces
@@ -1155,7 +1155,7 @@ Q4_indiv_plot
 # Save
 ggsave(
   filename = "indiv_Q4.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = Q4_indiv_plot,           # le plot à sauvegarder
   width = 12,                  # largeur en pouces
   height = 8,                  # hauteur en pouces
@@ -1208,7 +1208,7 @@ global_perc_sync
 # Save
 ggsave(
   filename = "global_async_perc_P1-15.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = global_perc_sync,          
   width = 12,                  
   height = 8,                  
@@ -1246,7 +1246,7 @@ indiv_perc_sync
 # Save
 ggsave(
   filename = "indiv_async_perc_P1-15.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = indiv_perc_sync,          
   width = 12,                  
   height = 8,                  
@@ -1284,7 +1284,7 @@ perc_sync_P15
 # Save
 ggsave(
   filename = "async_perc_P15.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = global_perc_sync,          
   width = 12,                  
   height = 8,                  
@@ -1322,7 +1322,7 @@ perc_sync_P16
 # Save
 ggsave(
   filename = "async_perc_P16.png",
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   plot = global_perc_sync,          
   width = 12,                  
   height = 8,                  
@@ -1440,7 +1440,7 @@ forest_Q
 
 # ---- 4. Sauvegarde ----------------------------------------------------------
 ggsave(
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "forest_plot_questions_FBI_P1-15.png",
   plot     = forest_Q,
   width    = col_width * n_q + 3,
@@ -1544,7 +1544,7 @@ inv_forest_Q
 
 # ---- 3. SAUVEGARDE AJUSTÉE ---------------------------------------------------
 ggsave(
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "inv_forest_plot_questions_FBI_P1-15.png",
   plot     = inv_forest_Q,
   width    = 10,
@@ -1621,7 +1621,7 @@ drift_plot
 
 # ---- 5. Sauvegarde ----------------------------------------------------------
 ggsave(
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "simulated_drift_curve.png",
   plot     = drift_plot,
   width    = 9,
@@ -1723,7 +1723,7 @@ drift_plot
 
 # ---- 5. Sauvegarde ----------------------------------------------------------
 ggsave(
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "simulated_drift_curve2.png",
   plot     = drift_plot,
   width    = 9,
@@ -1804,7 +1804,7 @@ ggplot(df, aes(x = rr)) +
   )
 
 ggsave(
-  path = here::here("FBI_Pilote", "figures"),
+  path = here::here("analysis", "figures"),
   filename = "BCI_illustration.png",
   plot     = drift_plot,
   width    = 9,
