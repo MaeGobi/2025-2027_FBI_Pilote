@@ -8,7 +8,7 @@
 #   FBI_pilote_Q     essais avec Q1 a Q4 + toutes les colonnes questionnaires
 #   FBI_pilote_perc  essais "courts" (perception, 0/1) + colonnes questionnaires
 # =============================================================================
-source(here::here("analysis", "functions", "00_setup.R"), local = TRUE,
+source(here::here("analysis", "scripts", "00_setup.R"), local = TRUE,
        encoding = "UTF-8")
 
 # ---- Donnees brutes ----------------------------------------------------------
